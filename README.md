@@ -7,6 +7,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-0E8A7C?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B-0E8A7C?style=flat-square)](#下载安装)
+[![CI](https://github.com/Gongkddz/frequency-diary/actions/workflows/android.yml/badge.svg)](https://github.com/Gongkddz/frequency-diary/actions/workflows/android.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=flat-square)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)](https://developer.android.com/jetpack/compose)
 [![Release](https://img.shields.io/github/v/release/Gongkddz/frequency-diary?style=flat-square)](https://github.com/Gongkddz/frequency-diary/releases/latest)
@@ -144,6 +145,12 @@ export ANDROID_HOME=/path/to/android-sdk
 ./gradlew :app:assembleRelease
 # → app/build/outputs/apk/release/app-release.apk
 ```
+
+> **在 arm64 / proot（如 Termux、手机上的 Ubuntu）里构建**：官方 aapt2 是 x86_64 的，需要改用系统自带的 arm64 aapt2，并加参数覆盖：
+> `./gradlew :app:assembleDebug -Pandroid.aapt2FromMavenOverride=/usr/bin/aapt2`（需要 `apt install aapt`）。
+> 普通 x86_64 电脑和 GitHub Actions 不需要这个参数。
+
+> **CI / 自动发布**：`.github/workflows/android.yml` 会在 push / PR 时构建 Debug APK 作为 artifact；推送 `v*` 标签时构建 Release APK 并自动附加到对应 GitHub Release（含 `.sha256` 校验文件）。如果仓库 Secrets 里配置了 `FREQDIARY_KEYSTORE_BASE64`、`FREQDIARY_STORE_PASSWORD`、`FREQDIARY_KEY_ALIAS`、`FREQDIARY_KEY_PASSWORD`，CI 会用发布密钥签名；没有则回落到 debug 签名。
 
 **关于签名**：`app/build.gradle.kts` 会在根目录读取 `keystore.properties`（`storeFile / storePassword / keyAlias / keyPassword`）给 Release 签名；文件不存在时 Release 会自动退回 Debug 签名，因此任何人都能直接编译出可安装的包。发布到商店/发布版请自备密钥，**不要**提交 `keystore.properties` 与 `.jks` 文件（已在 `.gitignore` 中）。
 
